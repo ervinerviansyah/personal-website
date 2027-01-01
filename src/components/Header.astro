@@ -1,0 +1,59 @@
+---
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+];
+
+const currentPath = Astro.url.pathname;
+
+const isActive = (href: string) => {
+  if (href === "/") return currentPath === "/";
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
+---
+
+<header class="sticky top-0 z-40 bg-brand-white text-brand-black shadow-sm md:shadow-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-4">
+    <a href="/" aria-label="Home Page" class="shrink-0">
+      <img
+        src="/public/images/logo-master-horizontal-version.svg"
+        alt="Ervin Erviansyah"
+        class="h-11 w-auto md:h-14"
+      />
+    </a>
+
+    <nav aria-label="Main Navigation">
+      <ul class="font-heading flex items-center gap-4 text-xs font-medium md:gap-7 md:text-base">
+        {navLinks.map((link) => {
+          const active = isActive(link.href);
+
+          return (
+            <li>
+              <a
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                class:list={[
+                  "group relative inline-block pb-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-purple",
+                  active ? "text-brand-black" : "text-brand-black",
+                ]}
+              >
+                <span>{link.label}</span>
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.75 bg-brand-orange transition-transform duration-200 origin-left",
+                    active
+                      ? "scale-x-100"
+                      : "scale-x-0 group-hover:scale-x-100",
+                  ]}
+                />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>
