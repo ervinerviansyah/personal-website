@@ -1,0 +1,17 @@
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/merriweather/400.css";
+@import "@fontsource/merriweather/700.css";
+
+@import "tailwindcss";
+
+@theme {
+  --color-brand-purple: #371d4f;
+  --color-brand-orange: #bb800d;
+  --color-brand-white: #f8f7f2;
+  --color-brand-black: #2d2a29;
+
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Merriweather", serif;
+}
