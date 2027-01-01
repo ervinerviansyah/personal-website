@@ -1,4 +1,6 @@
 ---
+import { Menu, X } from "@lucide/astro";
+
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/portfolio", label: "Portfolio" },
@@ -6,6 +8,7 @@ const navLinks = [
   { href: "/about", label: "About" },
 ];
 
+const emailHref = "mailto:work@ervinerviansyah.biz.id";
 const currentPath = Astro.url.pathname;
 
 const isActive = (href: string) => {
@@ -24,36 +27,149 @@ const isActive = (href: string) => {
       />
     </a>
 
-    <nav aria-label="Main Navigation">
-      <ul class="font-heading flex items-center gap-4 text-xs font-medium md:gap-7 md:text-base">
-        {navLinks.map((link) => {
-          const active = isActive(link.href);
+    <!-- Desktop Navigation -->
+    <div class="hidden items-center gap-7 md:flex">
+      <nav aria-label="Main Navigation">
+        <ul class="font-heading flex items-center gap-7 text-base font-medium">
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
 
-          return (
-            <li>
-              <a
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                class:list={[
-                  "group relative inline-block pb-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-purple",
-                  active ? "text-brand-black" : "text-brand-black",
-                ]}
-              >
-                <span>{link.label}</span>
-                <span
-                  aria-hidden="true"
-                  class:list={[
-                    "pointer-events-none absolute inset-x-0 bottom-0 h-0.75 bg-brand-orange transition-transform duration-200 origin-left",
-                    active
-                      ? "scale-x-100"
-                      : "scale-x-0 group-hover:scale-x-100",
-                  ]}
-                />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  class="group relative inline-block pb-1 text-brand-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-purple"
+                >
+                  <span>{link.label}</span>
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "pointer-events-none absolute inset-x-0 bottom-0 h-0.75 origin-left bg-brand-orange transition-transform duration-200",
+                      active
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100",
+                    ]}
+                  />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <a
+        href={emailHref}
+        class="btn rounded-lg border-0 bg-brand-orange px-5 font-heading font-semibold text-brand-black shadow-none hover:bg-brand-orange/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-purple"
+      >
+        Email
+      </a>
+    </div>
+
+    <!-- Mobile Navigation Trigger -->
+    <button
+      type="button"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      aria-label="Open menu navigation"
+      class="btn btn-ghost btn-square text-brand-black hover:bg-brand-purple/10 md:hidden"
+    >
+      <span data-icon-open class="inline-flex">
+        <Menu class="h-6 w-6" aria-hidden="true" />
+      </span>
+      <span data-icon-close class="hidden">
+        <X class="h-6 w-6" aria-hidden="true" />
+      </span>
+    </button>
   </div>
+
+  <nav
+    id="mobile-nav"
+    aria-label="Mobile Navigation"
+    data-mobile-nav
+    class="hidden border-t border-brand-black/10 bg-brand-white px-4 py-4 md:hidden"
+  >
+    <ul class="font-heading flex flex-col gap-3 text-base font-medium">
+      {navLinks.map((link) => {
+        const active = isActive(link.href);
+
+        return (
+          <li>
+            <a
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              class:list={[
+                "inline-block pb-0.5 transition-colors",
+                active
+                  ? "border-b-[3px] border-brand-orange text-brand-black"
+                  : "text-brand-black hover:text-brand-purple",
+              ]}
+            >
+              {link.label}
+            </a>
+          </li>
+        );
+      })}
+      <li class="pt-2">
+        <a
+          href={emailHref}
+          class="btn btn-sm rounded-lg border-0 bg-brand-orange font-heading font-semibold text-brand-black shadow-none hover:bg-brand-orange/90"
+        >
+          Email
+        </a>
+      </li>
+    </ul>
+  </nav>
 </header>
+
+<script is:inline>
+  (() => {
+    const header = document.currentScript?.previousElementSibling;
+    if (!header) return;
+
+    const btn = header.querySelector("[data-menu-toggle]");
+    const panel = header.querySelector("[data-mobile-nav]");
+    const iconOpen = header.querySelector("[data-icon-open]");
+    const iconClose = header.querySelector("[data-icon-close]");
+    if (!btn || !panel) return;
+
+    const setOpen = (open) => {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute(
+        "aria-label",
+        open ? "Close menu navigation" : "Open menu navigation",
+      );
+      panel.classList.toggle("hidden", !open);
+      iconOpen?.classList.toggle("hidden", open);
+      iconOpen?.classList.toggle("inline-flex", !open);
+      iconClose?.classList.toggle("hidden", !open);
+      iconClose?.classList.toggle("inline-flex", open);
+    };
+
+    btn.addEventListener("click", () => {
+      const isOpen = btn.getAttribute("aria-expanded") === "true";
+      setOpen(!isOpen);
+    });
+
+    panel.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !header.contains(e.target) &&
+        btn.getAttribute("aria-expanded") === "true"
+      ) {
+        setOpen(false);
+      }
+    });
+  })();
+</script>

@@ -5,6 +5,7 @@
 @import "@fontsource/merriweather/700.css";
 
 @import "tailwindcss";
+@plugin "daisyui";
 
 @theme {
   --color-brand-purple: #371d4f;
